@@ -1,0 +1,92 @@
+{
+  "name": "code-visualizer",
+  "displayName": "Code Visualizer",
+  "description": "可视化代码架构和模块依赖关系的 VS Code 插件",
+  "version": "0.1.0",
+  "publisher": "code-visualizer",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Visualization",
+    "Programming Languages"
+  ],
+  "activationEvents": [
+    "onCommand:codeVisualizer.showGraph"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "codeVisualizer.showGraph",
+        "title": "显示代码依赖图",
+        "category": "Code Visualizer"
+      }
+    ],
+    "configuration": {
+      "title": "Code Visualizer",
+      "properties": {
+        "codeVisualizer.projectType": {
+          "type": "string",
+          "default": "auto",
+          "enum": ["auto", "frontend", "backend", "fullstack", "scientific"],
+          "description": "项目类型 (auto 自动检测)"
+        },
+        "codeVisualizer.llmProvider": {
+          "type": "string",
+          "default": "none",
+          "enum": ["openai", "claude", "none"],
+          "description": "LLM 提供商 (默认禁用,需配置 API Key 后启用)"
+        },
+        "codeVisualizer.llmApiKey": {
+          "type": "string",
+          "default": "",
+          "description": "LLM API Key"
+        },
+        "codeVisualizer.excludePatterns": {
+          "type": "array",
+          "default": ["**/node_modules/**", "**/dist/**", "**/.git/**"],
+          "description": "排除的文件模式"
+        },
+        "codeVisualizer.maxFiles": {
+          "type": "number",
+          "default": 500,
+          "description": "最大分析文件数"
+        },
+        "codeVisualizer.analysisDepth": {
+          "type": "string",
+          "default": "mixed",
+          "enum": ["file", "function", "mixed"],
+          "description": "分析粒度"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "npm run build:extension && npm run build:webview",
+    "build:extension": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --sourcemap",
+    "build:webview": "cd webview && npm run build",
+    "watch": "npm run watch:extension & npm run watch:webview",
+    "watch:extension": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --watch --sourcemap",
+    "watch:webview": "cd webview && npm run dev",
+    "lint": "eslint src --ext ts",
+    "test": "node ./out/test/runTest.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "esbuild": "^0.19.0",
+    "eslint": "^8.0.0",
+    "typescript": "^5.3.0"
+  },
+  "dependencies": {
+    "ts-morph": "^21.0.0",
+    "tree-sitter": "^0.20.0",
+    "tree-sitter-typescript": "^0.20.0",
+    "tree-sitter-python": "^0.20.0",
+    "minimatch": "^9.0.0"
+  }
+}
