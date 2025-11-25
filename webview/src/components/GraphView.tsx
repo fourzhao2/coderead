@@ -8,7 +8,7 @@ import ReactFlow, {
   useEdgesState,
   ConnectionLineType,
   MarkerType,
-  useReactFlow,
+  useViewport,
   ReactFlowProvider,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
@@ -27,10 +27,9 @@ const nodeTypes = {
   custom: CustomNode,
 };
 
-// 分组背景组件 - 作为 ReactFlow 的子组件
+// 分组背景组件 - 使用 useViewport 实时响应视图变化
 function GroupBackgrounds({ groups }: { groups: NodeGroup[] }) {
-  const { getViewport } = useReactFlow();
-  const viewport = getViewport();
+  const viewport = useViewport();
 
   return (
     <svg

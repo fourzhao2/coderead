@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(npm run build:*)",
+      "Bash(dir:*)",
+      "Bash(if not exist \".vscode\" mkdir \".vscode\")",
+      "Bash(npm config get:*)",
+      "Bash(where:*)",
+      "Bash(node:*)",
+      "Bash(npm config set:*)",
+      "Bash(npm config:*)",
+      "Bash(cat:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
