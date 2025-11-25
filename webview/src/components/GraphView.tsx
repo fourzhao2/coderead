@@ -1,4 +1,4 @@
-import React, { useMemo, useCallback } from 'react';
+import React, { useMemo, useCallback, useState } from 'react';
 import ReactFlow, {
   Node,
   Edge,
@@ -8,9 +8,11 @@ import ReactFlow, {
   useEdgesState,
   ConnectionLineType,
   MarkerType,
+  useReactFlow,
+  ReactFlowProvider,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { GraphData, GraphNode as GraphNodeType } from '../types';
+import { GraphData, GraphNode as GraphNodeType, NodeGroup } from '../types';
 import { getLayoutedElements } from '../utils/layout';
 import CustomNode from './NodeTypes';
 import './GraphView.css';
@@ -25,7 +27,57 @@ const nodeTypes = {
   custom: CustomNode,
 };
 
-function GraphView({ graphData, onNodeClick, selectedNodeId }: GraphViewProps) {
+// 分组背景组件 - 作为 ReactFlow 的子组件
+function GroupBackgrounds({ groups }: { groups: NodeGroup[] }) {
+  const { getViewport } = useReactFlow();
+  const viewport = getViewport();
+
+  return (
+    <svg
+      className="group-backgrounds"
+      style={{
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        width: '100%',
+        height: '100%',
+        pointerEvents: 'none',
+        overflow: 'visible',
+        zIndex: -1,
+      }}
+    >
+      <g transform={`translate(${viewport.x}, ${viewport.y}) scale(${viewport.zoom})`}>
+        {groups.map(group => {
+          if (!group.bounds) return null;
+          return (
+            <g key={group.id}>
+              <rect
+                x={group.bounds.x}
+                y={group.bounds.y}
+                width={group.bounds.width}
+                height={group.bounds.height}
+                className="group-rect"
+                rx={12}
+                ry={12}
+              />
+              <text
+                x={group.bounds.x + 12}
+                y={group.bounds.y + 18}
+                className="group-label"
+              >
+                {group.label}
+              </text>
+            </g>
+          );
+        })}
+      </g>
+    </svg>
+  );
+}
+
+function GraphViewInner({ graphData, onNodeClick, selectedNodeId }: GraphViewProps) {
+  const [groups, setGroups] = useState<NodeGroup[]>([]);
+
   // 转换为 ReactFlow 格式并应用布局
   const { initialNodes, initialEdges } = useMemo(() => {
     const nodes: Node[] = graphData.nodes.map((node) => ({
@@ -57,15 +109,18 @@ function GraphView({ graphData, onNodeClick, selectedNodeId }: GraphViewProps) {
     }));
 
     // 应用自动布局
-    const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(
+    const layoutResult = getLayoutedElements(
       nodes,
       edges,
       graphData.projectType
     );
 
+    // 更新分组信息
+    setGroups(layoutResult.groups);
+
     return {
-      initialNodes: layoutedNodes,
-      initialEdges: layoutedEdges,
+      initialNodes: layoutResult.nodes,
+      initialEdges: layoutResult.edges,
     };
   }, [graphData, selectedNodeId]);
 
@@ -96,24 +151,33 @@ function GraphView({ graphData, onNodeClick, selectedNodeId }: GraphViewProps) {
   );
 
   return (
+    <ReactFlow
+      nodes={nodes}
+      edges={edges}
+      onNodesChange={onNodesChange}
+      onEdgesChange={onEdgesChange}
+      onNodeClick={handleNodeClick}
+      nodeTypes={nodeTypes}
+      fitView
+      minZoom={0.1}
+      maxZoom={2}
+      defaultEdgeOptions={{
+        type: ConnectionLineType.SmoothStep,
+      }}
+    >
+      <GroupBackgrounds groups={groups} />
+      <Controls />
+      <Background color="#aaa" gap={16} />
+    </ReactFlow>
+  );
+}
+
+function GraphView(props: GraphViewProps) {
+  return (
     <div className="graph-view">
-      <ReactFlow
-        nodes={nodes}
-        edges={edges}
-        onNodesChange={onNodesChange}
-        onEdgesChange={onEdgesChange}
-        onNodeClick={handleNodeClick}
-        nodeTypes={nodeTypes}
-        fitView
-        minZoom={0.1}
-        maxZoom={2}
-        defaultEdgeOptions={{
-          type: ConnectionLineType.SmoothStep,
-        }}
-      >
-        <Controls />
-        <Background color="#aaa" gap={16} />
-      </ReactFlow>
+      <ReactFlowProvider>
+        <GraphViewInner {...props} />
+      </ReactFlowProvider>
     </div>
   );
 }

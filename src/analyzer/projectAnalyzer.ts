@@ -72,7 +72,6 @@ export class ProjectAnalyzer {
     }
 
     // 5. LLM 分析 (可选)
-    const config = vscode.workspace.getConfiguration('codeVisualizer');
     const enableLLM = config.get<string>('llmProvider', 'none') !== 'none';
 
     if (enableLLM && nodes.size > 0) {

@@ -32,6 +32,19 @@ export interface GraphEdge {
   label?: string;
 }
 
+// 节点分组（按目录）
+export interface NodeGroup {
+  id: string;
+  label: string;
+  nodeIds: string[];
+  bounds?: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  };
+}
+
 export interface GraphData {
   nodes: GraphNode[];
   edges: GraphEdge[];

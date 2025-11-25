@@ -4,11 +4,20 @@ import { GraphNode, NodeType, ProjectType } from '../types';
 import './NodeTypes.css';
 
 interface CustomNodeProps {
-  data: GraphNode & { isSelected?: boolean };
+  data: GraphNode & { isSelected?: boolean; isEntry?: boolean };
 }
 
 // 根据节点类型和项目类型获取图标和颜色
-function getNodeStyle(type: NodeType, projectType?: ProjectType) {
+function getNodeStyle(type: NodeType, projectType?: ProjectType, isEntry?: boolean) {
+  // 入口节点特殊样式
+  if (isEntry) {
+    return {
+      icon: '🚀',
+      bgColor: '#fef3c7',
+      borderColor: '#f59e0b',
+    };
+  }
+
   const baseStyle = {
     icon: '📄',
     bgColor: '#f3f4f6',
@@ -24,7 +33,7 @@ function getNodeStyle(type: NodeType, projectType?: ProjectType) {
       return { icon: '📊', bgColor: '#dbeafe', borderColor: '#60a5fa' };
     }
     if (type === 'module' && baseStyle) {
-      return { icon: '🚀', bgColor: '#fef3c7', borderColor: '#fbbf24' };
+      return { icon: '🔬', bgColor: '#fef3c7', borderColor: '#fbbf24' };
     }
   }
 
@@ -52,11 +61,12 @@ function getNodeStyle(type: NodeType, projectType?: ProjectType) {
 }
 
 function CustomNode({ data }: CustomNodeProps) {
-  const style = getNodeStyle(data.type, data.projectType);
+  const style = getNodeStyle(data.type, data.projectType, data.isEntry);
+  const isEntry = data.isEntry;
 
   return (
     <div
-      className={`custom-node ${data.isSelected ? 'selected' : ''}`}
+      className={`custom-node ${data.isSelected ? 'selected' : ''} ${isEntry ? 'entry-node' : ''}`}
       style={{
         backgroundColor: style.bgColor,
         borderColor: style.borderColor,

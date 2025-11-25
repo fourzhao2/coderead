@@ -22,3 +22,28 @@
     stroke-dashoffset: -10;
   }
 }
+
+/* 分组背景样式 */
+.group-backgrounds {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.group-rect {
+  fill: rgba(59, 130, 246, 0.08);
+  stroke: rgba(59, 130, 246, 0.25);
+  stroke-width: 2px;
+  stroke-dasharray: 8 4;
+}
+
+.group-label {
+  font-size: 13px;
+  font-weight: 600;
+  fill: rgba(59, 130, 246, 0.7);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}

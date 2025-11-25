@@ -19,6 +19,16 @@
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
 }
 
+/* 入口节点特殊样式 */
+.custom-node.entry-node {
+  border-width: 3px;
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.4);
+}
+
+.custom-node.entry-node:hover {
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.5);
+}
+
 .node-content {
   display: flex;
   align-items: flex-start;
